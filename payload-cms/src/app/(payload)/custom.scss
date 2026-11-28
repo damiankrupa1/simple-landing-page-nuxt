@@ -1,0 +1,15 @@
+// Inter as the Medusa admin ships it (weights 400 and 500, the same files). Only the faces are declared here; they
+// are used solely when the admin runs inside the Medusa frame, see EMBED_HIDE_CSS in src/embed/frame.ts.
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/Inter-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/Inter-Medium.ttf') format('truetype');
+}
