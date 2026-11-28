@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation.js'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { EMBED_HIDE_CSS, isFramed, screenForPath, type EmbedScreen } from '../../embed/frame.ts'
 import { isDebugRequested } from '../../embed/gate.ts'
@@ -49,11 +49,18 @@ const TEXTS = {
  * content locale, there is no dropdown) and appearance, and account identity remains read-only because it is
  * owned by Medusa.
  */
-export const EmbedProvider: React.FC<Props> = ({ children, embedded, origins }) => {
+export const EmbedProvider: React.FC<Props> = ({ children, embedded, origins: originList }) => {
+  // The server hands over a new array on every render (also after `router.refresh()`). Keyed by its content, so
+  // that the host handshake below does not restart on each refresh: that loop kept reloading the page and threw
+  // away whatever the editor had typed.
+  const originsKey = originList.join(',')
+  const origins = useMemo(() => (originsKey ? originsKey.split(',') : []), [originsKey])
   const pathname = usePathname()
   const router = useRouter()
   const [mode, setMode] = useState<Mode>('unknown')
   const hostOrigin = useRef<string | null>(null)
+  /** Last host language applied; the host repeats `hello`, and a refresh per message would reset open forms. */
+  const appliedLocale = useRef<string | null>(null)
 
   const applyHostTheme = useCallback((theme: HostTheme) => {
     const root = document.documentElement
@@ -64,6 +71,8 @@ export const EmbedProvider: React.FC<Props> = ({ children, embedded, origins }) 
 
   const applyHostLocale = useCallback(
     async (lng: 'en' | 'pl') => {
+      if (appliedLocale.current === lng) return
+      appliedLocale.current = lng
       document.cookie = `payload-lng=${lng}; Path=/; Max-Age=31536000; SameSite=${
         window.location.protocol === 'https:' ? 'None; Secure' : 'Lax'
       }`
