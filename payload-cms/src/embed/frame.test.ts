@@ -35,6 +35,17 @@ describe('EMBED_HIDE_CSS', () => {
     assert.ok(EMBED_HIDE_CSS.includes('-webkit-font-smoothing:antialiased'))
     assert.ok(EMBED_HIDE_CSS.includes('.template-default__wrap>:not(.app-header)'))
   })
+
+  it('gives the side menu the Medusa admin look', () => {
+    assert.ok(EMBED_HIDE_CSS.includes('--embed-fg-subtle:rgba(82,82,91,1)'))
+    assert.ok(EMBED_HIDE_CSS.includes('[data-theme="dark"]{--embed-fg-subtle:rgba(161,161,170,1)'))
+    assert.ok(EMBED_HIDE_CSS.includes('--embed-hover:rgba(33,33,36,1)'))
+    assert.ok(EMBED_HIDE_CSS.includes('font-weight:500'))
+    assert.ok(EMBED_HIDE_CSS.includes('.nav__link:has(.nav__link-indicator)'))
+    assert.ok(EMBED_HIDE_CSS.includes('a.nav__link:is(:hover,:focus-visible){background-color:var(--embed-hover)'))
+    assert.ok(EMBED_HIDE_CSS.includes('.template-default__nav-toggler .hamburger'))
+    assert.ok(EMBED_HIDE_CSS.includes('M12.167 1.75H2.833'))
+  })
 })
 
 describe('screenForPath', () => {
