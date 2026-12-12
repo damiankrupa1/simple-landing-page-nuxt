@@ -9,6 +9,7 @@ import { atLeast, isAdmin } from '../access/roles'
 import { ContentBlock } from '../blocks/ContentBlock'
 import { HeroBlock } from '../blocks/HeroBlock'
 import { NewsletterFormBlock } from '../blocks/NewsletterFormBlock'
+import { both, label } from '../i18n/labels'
 
 /**
  * Pages collection configuration
@@ -23,6 +24,7 @@ import { NewsletterFormBlock } from '../blocks/NewsletterFormBlock'
  */
 const Pages: CollectionConfig = {
   slug: 'pages',
+  labels: { singular: both('Page', 'Strona'), plural: both('Pages', 'Strony') },
   admin: {
     livePreview: {
       url: ({ data }) => {
@@ -39,18 +41,22 @@ const Pages: CollectionConfig = {
   fields: [
     {
       name: 'title',
+      label: label('title', 'Tytuł'),
       type: 'text',
       localized: true,
       required: true,
     },
     {
       name: 'slug',
+      label: label('slug', 'Slug (adres strony)'),
       type: 'text',
       localized: true,
       required: true,
     },
     {
       name: 'layout',
+      label: label('layout', 'Układ strony'),
+      labels: { singular: both('Layout', 'Blok'), plural: both('Layouts', 'Bloki') },
       type: 'blocks',
       localized: true,
       required: true,

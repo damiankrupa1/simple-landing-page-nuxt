@@ -9,6 +9,7 @@ import { medusaSso } from '../endpoints/medusaSso'
 import { withErrorCapture } from '../endpoints/withErrorCapture'
 import { ROLES, isAdmin, isSuperAdmin, normalizeRole, roleOf, userAtLeast } from '../access/roles'
 import { userUpdateAccess } from '../access/userUpdateAccess'
+import { both, inPanelLanguage, label } from '../i18n/labels'
 
 /**
  * Users collection configuration
@@ -26,6 +27,15 @@ import { userUpdateAccess } from '../access/userUpdateAccess'
 // the browser drops a 'Lax' cookie set inside the iframe, so set PAYLOAD_COOKIE_SAMESITE=None.
 const cookieSameSite = process.env.PAYLOAD_COOKIE_SAMESITE === 'None' ? 'None' : 'Lax'
 
+/** Polish names of the roles in the account's role select (English keeps the role value, as before). */
+const ROLE_LABELS_PL: Record<(typeof ROLES)[number], string> = {
+  none: 'Brak dostępu',
+  viewer: 'Podgląd',
+  editor: 'Redaktor',
+  publisher: 'Publikujący',
+  admin: 'Administrator',
+}
+
 /** Identity fields are owned by Medusa once the account is linked, so the account view shows them read-only. */
 const notLinkedToMedusa: FieldAccess = ({ doc }) => !doc?.medusaUserId
 
@@ -38,6 +48,7 @@ const adminOrSelf: Access = ({ req: { user } }) => {
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: both('User', 'Użytkownik'), plural: both('Users', 'Użytkownicy') },
   admin: {
     useAsTitle: 'email',
     // Only super admins (PAYLOAD_SUPER_ADMIN_EMAILS) see the Users tab; it also closes its admin routes. Access
@@ -65,8 +76,16 @@ export const Users: CollectionConfig = {
     beforeLogin: [
       // The password of a linked account is meaningless (random, never shown). Letting it sign in with one would
       // create a session Medusa knows nothing about, so a Medusa logout or removal could not end it.
-      ({ user }) => {
-        if (user.medusaUserId) throw new APIError('This account signs in through the Medusa admin.', 403)
+      ({ user, req }) => {
+        if (user.medusaUserId) {
+          throw new APIError(
+            inPanelLanguage({ req }, {
+              en: 'This account signs in through the Medusa admin.',
+              pl: 'To konto loguje się przez panel Medusy.',
+            }),
+            403,
+          )
+        }
         return user
       },
     ],
@@ -89,6 +108,7 @@ export const Users: CollectionConfig = {
     { name: 'email', type: 'email', access: { update: notLinkedToMedusa } },
     {
       name: 'name',
+      label: label('name', 'Nazwa wyświetlana'),
       type: 'text',
       admin: { description: {
           en: 'Display name. Owned by Medusa for linked accounts (read-only there).',
@@ -98,6 +118,7 @@ export const Users: CollectionConfig = {
     },
     {
       name: 'ssoManaged',
+      label: label('ssoManaged', 'Zarządzane przez SSO'),
       type: 'checkbox',
       defaultValue: false,
       admin: {
@@ -111,6 +132,7 @@ export const Users: CollectionConfig = {
     },
     {
       name: 'medusaUserId',
+      label: label('medusaUserId', 'ID użytkownika Medusy'),
       type: 'text',
       unique: true,
       index: true,
@@ -126,8 +148,9 @@ export const Users: CollectionConfig = {
     },
     {
       name: 'role',
+      label: label('role', 'Rola'),
       type: 'select',
-      options: ROLES.map((role) => ({ label: role, value: role })),
+      options: ROLES.map((role) => ({ label: both(role, ROLE_LABELS_PL[role]), value: role })),
       defaultValue: 'none',
       required: true,
       admin: {

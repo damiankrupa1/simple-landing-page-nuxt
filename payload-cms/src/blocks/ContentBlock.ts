@@ -5,6 +5,8 @@
 
 import type { Block } from 'payload'
 
+import { both, label } from '../i18n/labels'
+
 /**
  * Content block configuration
  * Defines the structure and fields for the content block in Payload CMS
@@ -17,15 +19,18 @@ import type { Block } from 'payload'
  */
 export const ContentBlock: Block = {
   slug: 'content',
+  labels: { singular: both('Content', 'Blok treści'), plural: both('Contents', 'Bloki treści') },
   fields: [
     {
       name: 'heading',
+      label: label('heading', 'Nagłówek'),
       type: 'text',
       localized: true,
       required: true,
     },
     {
       name: 'content',
+      label: label('content', 'Treść'),
       type: 'richText',
       localized: true,
       required: true,

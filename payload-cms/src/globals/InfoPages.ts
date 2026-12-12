@@ -2,12 +2,19 @@ import type { Block, Field, GlobalConfig } from 'payload'
 
 import { enforcePublishRole, globalRead, globalReadVersions, globalUpdate } from '../access/globalDrafts'
 
+import { both, label } from '../i18n/labels'
 import { INFO_PAGE_DEFINITIONS, INFO_PAGE_GROUP_LABEL, type InfoPageDefinition } from './infoPageList'
 import { globalPreview } from './preview'
 import { validateAnchor, validateStorePath, validateUniqueAnchors } from './validators'
 import { globalVersions } from './versions'
 
-const text = (name: string): Field => ({ name, type: 'textarea', localized: true, required: true })
+const text = (name: string, pl: string): Field => ({
+  name,
+  label: label(name, pl),
+  type: 'textarea',
+  localized: true,
+  required: true,
+})
 
 /**
  * The block types of the storefront's information pages (`InfoBlock` in nuxtMedusa `app/types/info-page.ts`). The
@@ -23,7 +30,7 @@ const blockConfigs: Block[] = [
       singular: { en: 'Paragraph', pl: 'Akapit' },
       plural: { en: 'Paragraphs', pl: 'Akapity' },
     },
-    fields: [text('text')],
+    fields: [text('text', 'Tekst')],
   },
   {
     slug: 'placeholder',
@@ -34,7 +41,7 @@ const blockConfigs: Block[] = [
       },
       plural: { en: 'Pending facts', pl: 'Brakujące informacje' },
     },
-    fields: [text('text')],
+    fields: [text('text', 'Tekst')],
   },
   {
     slug: 'list',
@@ -42,6 +49,7 @@ const blockConfigs: Block[] = [
     fields: [
       {
         name: 'ordered',
+        label: label('ordered', 'Numerowana'),
         type: 'checkbox',
         defaultValue: false,
         admin: {
@@ -53,10 +61,12 @@ const blockConfigs: Block[] = [
       },
       {
         name: 'items',
+        label: label('items', 'Punkty'),
+        labels: { singular: both('Item', 'Punkt'), plural: both('Items', 'Punkty') },
         type: 'array',
         required: true,
         minRows: 1,
-        fields: [text('text')],
+        fields: [text('text', 'Tekst')],
       },
     ],
   },
@@ -64,9 +74,10 @@ const blockConfigs: Block[] = [
     slug: 'link',
     labels: { singular: { en: 'Link', pl: 'Link' }, plural: { en: 'Links', pl: 'Linki' } },
     fields: [
-      text('label'),
+      text('label', 'Tekst linku'),
       {
         name: 'to',
+        label: label('to', 'Adres w sklepie'),
         type: 'text',
         required: true,
         validate: validateStorePath,
@@ -88,6 +99,8 @@ const blockConfigs: Block[] = [
     fields: [
       {
         name: 'items',
+        label: label('items', 'Pytania i odpowiedzi'),
+        labels: { singular: both('Item', 'Pytanie z odpowiedzią'), plural: both('Items', 'Pytania z odpowiedziami') },
         type: 'array',
         required: true,
         minRows: 1,
@@ -97,7 +110,7 @@ const blockConfigs: Block[] = [
             pl: 'Pokazywane jako rozwijana lista, a na opublikowanej stronie także jako dane strukturalne FAQ dla wyszukiwarek.',
           },
         },
-        fields: [text('question'), text('answer')],
+        fields: [text('question', 'Pytanie'), text('answer', 'Odpowiedź')],
       },
     ],
   },
@@ -140,6 +153,7 @@ const blocks: Block[] = blockConfigs.map((block) => ({ ...block, interfaceName: 
 const fields: Field[] = [
   {
     name: 'title',
+    label: label('title', 'Tytuł'),
     type: 'text',
     localized: true,
     required: true,
@@ -152,6 +166,7 @@ const fields: Field[] = [
   },
   {
     name: 'description',
+    label: label('description', 'Opis'),
     type: 'textarea',
     localized: true,
     required: true,
@@ -164,6 +179,7 @@ const fields: Field[] = [
   },
   {
     name: 'eyebrow',
+    label: label('eyebrow', 'Nadtytuł'),
     type: 'text',
     localized: true,
     required: true,
@@ -174,9 +190,10 @@ const fields: Field[] = [
       },
     },
   },
-  { name: 'heading', type: 'text', localized: true, required: true },
+  { name: 'heading', label: label('heading', 'Nagłówek'), type: 'text', localized: true, required: true },
   {
     name: 'lead',
+    label: label('lead', 'Wstęp'),
     type: 'textarea',
     localized: true,
     required: true,
@@ -184,6 +201,8 @@ const fields: Field[] = [
   },
   {
     name: 'sections',
+    label: label('sections', 'Rozdziały'),
+    labels: { singular: both('Section', 'Rozdział'), plural: both('Sections', 'Rozdziały') },
     type: 'array',
     required: true,
     minRows: 1,
@@ -192,6 +211,7 @@ const fields: Field[] = [
     fields: [
       {
         name: 'anchor',
+        label: label('anchor', 'Identyfikator (anchor)'),
         type: 'text',
         required: true,
         validate: validateAnchor,
@@ -202,8 +222,16 @@ const fields: Field[] = [
           },
         },
       },
-      { name: 'heading', type: 'text', localized: true, required: true },
-      { name: 'blocks', type: 'blocks', required: true, minRows: 1, blocks },
+      { name: 'heading', label: label('heading', 'Nagłówek'), type: 'text', localized: true, required: true },
+      {
+        name: 'blocks',
+        label: label('blocks', 'Bloki'),
+        labels: { singular: both('Block', 'Blok'), plural: both('Blocks', 'Bloki') },
+        type: 'blocks',
+        required: true,
+        minRows: 1,
+        blocks,
+      },
     ],
   },
 ]

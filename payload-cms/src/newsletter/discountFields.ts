@@ -1,5 +1,7 @@
 import type { Field } from 'payload'
 
+import { label } from '../i18n/labels'
+
 const serverSet = (description: Record<'en' | 'pl', string>) => ({ readOnly: true, position: 'sidebar' as const, description })
 
 /**
@@ -11,6 +13,7 @@ const serverSet = (description: Record<'en' | 'pl', string>) => ({ readOnly: tru
 export const discountFields: Field[] = [
   {
     name: 'discountCode',
+    label: label('discountCode', 'Kod rabatowy'),
     type: 'text',
     unique: true,
     index: true,
@@ -19,7 +22,7 @@ export const discountFields: Field[] = [
       pl: 'Jednorazowy kod rabatowy wydany dla tego zapisu (tylko formularze newslettera).',
     }),
   },
-  { name: 'discountPercent', type: 'number', admin: serverSet({ en: 'Percent off the code gives.', pl: 'Procent rabatu, jaki daje kod.' }) },
-  { name: 'discountExpiresAt', type: 'date', admin: { ...serverSet({ en: 'The code stops working at this time.', pl: 'Kod przestaje działać o tej porze.' }), date: { pickerAppearance: 'dayAndTime' } } },
-  { name: 'discountRedeemedAt', type: 'date', admin: { ...serverSet({ en: 'Set when the shop redeemed the code.', pl: 'Ustawiane, gdy sklep zrealizował kod.' }), date: { pickerAppearance: 'dayAndTime' } } },
+  { name: 'discountPercent', label: label('discountPercent', 'Rabat (%)'), type: 'number', admin: serverSet({ en: 'Percent off the code gives.', pl: 'Procent rabatu, jaki daje kod.' }) },
+  { name: 'discountExpiresAt', label: label('discountExpiresAt', 'Kod ważny do'), type: 'date', admin: { ...serverSet({ en: 'The code stops working at this time.', pl: 'Kod przestaje działać o tej porze.' }), date: { pickerAppearance: 'dayAndTime' } } },
+  { name: 'discountRedeemedAt', label: label('discountRedeemedAt', 'Kod zrealizowano'), type: 'date', admin: { ...serverSet({ en: 'Set when the shop redeemed the code.', pl: 'Ustawiane, gdy sklep zrealizował kod.' }), date: { pickerAppearance: 'dayAndTime' } } },
 ]
