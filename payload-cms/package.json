@@ -17,7 +17,7 @@
     "seed:info-pages": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-info-pages.ts",
     "seed:home": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-home.ts",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
-    "payload": "3.92.0",
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start"
   },
   "dependencies": {
