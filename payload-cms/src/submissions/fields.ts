@@ -1,5 +1,7 @@
 import type { Field } from 'payload'
 
+import { label } from '../i18n/labels'
+
 const serverSet = (description: Record<'en' | 'pl', string>) => ({
   readOnly: true,
   position: 'sidebar' as const,
@@ -14,6 +16,7 @@ const serverSet = (description: Record<'en' | 'pl', string>) => ({
 export const stampFields: Field[] = [
   {
     name: 'email',
+    label: label('email', 'E-mail'),
     type: 'text',
     // No own index: the unique (form, email) index in payload.config.ts serves the lookups.
     admin: serverSet({
@@ -23,6 +26,7 @@ export const stampFields: Field[] = [
   },
   {
     name: 'consentText',
+    label: label('consentText', 'Treść zgody'),
     type: 'textarea',
     admin: serverSet({
       en: 'The consent wording the visitor saw (label of the consent checkbox in the request locale).',
@@ -31,6 +35,7 @@ export const stampFields: Field[] = [
   },
   {
     name: 'consentHash',
+    label: label('consentHash', 'Skrót treści zgody'),
     type: 'text',
     admin: serverSet({
       en: 'SHA-256 of the consent wording: equal hashes mean the same text was shown.',
@@ -39,6 +44,7 @@ export const stampFields: Field[] = [
   },
   {
     name: 'consentLocale',
+    label: label('consentLocale', 'Język zgody'),
     type: 'text',
     admin: serverSet({
       en: 'Locale of the request, so the wording can be found in the form.',

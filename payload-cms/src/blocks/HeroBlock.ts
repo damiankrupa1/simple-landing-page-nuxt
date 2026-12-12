@@ -5,6 +5,8 @@
 
 import type { Block } from 'payload'
 
+import { both, label } from '../i18n/labels'
+
 /**
  * Hero block configuration
  * Defines the structure and fields for the hero section block in Payload CMS
@@ -21,21 +23,25 @@ import type { Block } from 'payload'
  */
 export const HeroBlock: Block = {
   slug: 'hero',
+  labels: { singular: both('Hero', 'Baner główny (hero)'), plural: both('Heroes', 'Banery główne (hero)') },
   fields: [
     {
       name: 'heading',
+      label: label('heading', 'Nagłówek'),
       type: 'text',
       localized: true,
       required: true,
     },
     {
       name: 'subheading',
+      label: label('subheading', 'Podtytuł'),
       type: 'richText',
       localized: true,
       required: true,
     },
     {
       name: 'image',
+      label: label('image', 'Obraz'),
       type: 'upload',
       relationTo: 'media',
       required: true,
@@ -47,12 +53,14 @@ export const HeroBlock: Block = {
       fields: [
         {
           name: 'label',
+          label: label('label', 'Tekst przycisku'),
           type: 'text',
           localized: true,
           required: true,
         },
         {
           name: 'url',
+          label: label('url', 'Adres URL'),
           type: 'text',
           localized: true,
           required: true,
