@@ -1,25 +1,22 @@
 /**
  * @fileoverview Seeds the storefront home page content into Payload.
  *
- * The nuxtMedusa storefront already reads these Globals from Payload and shows its own i18n copy and
- * `public/images/home/*` files when Payload has nothing. This script copies exactly that fallback content
- * (en + pl) and the ten images into Payload, so the storefront renders from the CMS.
+ * The content is the copy and the ten images the nuxtMedusa storefront used as its static fallback, pinned in this
+ * repository under `scripts/seed-data/home/` (en.json, pl.json and images/*.jpg), so the seed does not depend on
+ * the state of another repository. They are the files of nuxtMedusa at 8041e7f (the parent of 0a06534, the commit
+ * that removed the fallback from the storefront); en.json and pl.json keep only the i18n keys this script reads.
  *
- * Read-only on the storefront side: files are read with `git show <ref>:<path>` from a checkout and
- * nothing in that repository is touched.
- *
- *   SEED_SOURCE=../../nuxtMedusa pnpm seed:home
+ *   pnpm seed:home
  *
  * Env:
- *   SEED_SOURCE   path to the nuxtMedusa checkout (required)
- *   SEED_REF      git ref to read the content from (default origin/main)
  *   SEED_CONFIRM  must be "yes" when DATABASE_URL does not point at localhost
  *
  * It also creates the "Newsletter" form (form-builder) that the storefront's newsletter box should submit to.
  *
  * Idempotent: images are matched by filename and reused, Globals and the form are overwritten with the same content.
  */
-import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { getPayload } from 'payload'
 
 import config from '../src/payload.config'
@@ -27,22 +24,15 @@ import config from '../src/payload.config'
 type Locale = 'en' | 'pl'
 const LOCALES: Locale[] = ['en', 'pl']
 
-const source = process.env.SEED_SOURCE
-const ref = process.env.SEED_REF || 'origin/main'
-
 function fail(message: string): never {
   console.error(`seed-home: ${message}`)
   process.exit(1)
 }
 
-if (!source) fail('set SEED_SOURCE to the path of the nuxtMedusa checkout')
-
-const gitShow = (path: string): Buffer =>
-  execFileSync('git', ['-C', source, 'show', `${ref}:${path}`], {
-    maxBuffer: 64 * 1024 * 1024,
-  })
-
-const readJson = (path: string) => JSON.parse(gitShow(path).toString('utf8'))
+// Pinned content, read relative to this file so the seed runs from any working directory.
+const SEED_DATA = fileURLToPath(new URL('./seed-data/home/', import.meta.url))
+const readSeedFile = (path: string): Buffer => readFileSync(`${SEED_DATA}${path}`)
+const readJson = (path: string) => JSON.parse(readSeedFile(path).toString('utf8'))
 
 const dbHost = (() => {
   try {
@@ -60,8 +50,8 @@ if (!isLocal && process.env.SEED_CONFIRM !== 'yes') {
 }
 
 const messages: Record<Locale, any> = {
-  en: readJson('i18n/locales/en.json'),
-  pl: readJson('i18n/locales/pl.json'),
+  en: readJson('en.json'),
+  pl: readJson('pl.json'),
 }
 
 // The i18n files interpolate the shop name and escape '@'; Payload content is final text.
@@ -106,16 +96,15 @@ const CATEGORY_HANDLES = {
 } as const
 const OTHER_BRANDS = ['SELECTED', 'Samsøe Samsøe', "MARC O'POLO", 'BIRKENSTOCK']
 
-const productHandles = (): string[] => {
-  const appConfig = gitShow('app/app.config.ts').toString('utf8')
-  const block = appConfig.match(/shopTheLookProductHandles:\s*\[([^\]]*)\]/)?.[1]
-  const handles = [...(block?.matchAll(/['"]([^'"]+)['"]/g) ?? [])].map((match) => match[1])
-  if (handles.length === 0) fail('could not read shopTheLookProductHandles from app/app.config.ts')
-  return handles
-}
+// The storefront's former `shopTheLookProductHandles` (app/app.config.ts), the Medusa handles of the "Shop the look" set.
+const SHOP_THE_LOOK_PRODUCT_HANDLES = [
+  'ema-coat-pink',
+  'luiza-knit-sweater-white',
+  'sabina-skinny-jeans-light-wash',
+]
 
 const payload = await getPayload({ config })
-console.log(`seed-home: ${isLocal ? 'local' : 'REMOTE'} database ${dbHost}, content from ${source}@${ref}`)
+console.log(`seed-home: ${isLocal ? 'local' : 'REMOTE'} database ${dbHost}, pinned content from scripts/seed-data/home`)
 
 // ── Media ──────────────────────────────────────────────────────────────────
 const mediaIds = {} as Record<ImageKey, number>
@@ -143,7 +132,7 @@ for (const key of Object.keys(IMAGES) as ImageKey[]) {
     await payload.update({ collection: 'media', id, locale: 'en', data: { alt: alt('en') } })
     console.log(`  media ${name}: reused #${id}`)
   } else {
-    const data = gitShow(`public/images/home/${name}`)
+    const data = readSeedFile(`images/${name}`)
     const created = await payload.create({
       collection: 'media',
       locale: 'en',
@@ -295,7 +284,7 @@ await seedGlobal('shop-the-look', (_l, h) => {
     shopSetCtaLabel: s.shopSetCta,
     totalLabel: s.totalLabel,
     sizeHint: s.sizeHint,
-    productHandles: productHandles(),
+    productHandles: SHOP_THE_LOOK_PRODUCT_HANDLES,
     image: mediaIds.shopTheLook,
   }
 })
