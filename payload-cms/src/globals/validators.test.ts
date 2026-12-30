@@ -68,3 +68,21 @@ describe('validateUniqueAnchors', () => {
     assert.match(String(validateUniqueAnchors([{ anchor: 'a' }, { anchor: 'b' }, { anchor: 'a' }])), /"a"/)
   })
 })
+
+describe('panel language', () => {
+  const pl = { req: { i18n: { language: 'pl' } } }
+
+  it('answers in Polish for the Polish panel and in English otherwise', () => {
+    assert.match(String(validateStringArray('a', pl)), /tablicę JSON/)
+    assert.match(String(validateStringArray('a', { req: { i18n: { language: 'en' } } })), /JSON array/)
+    assert.match(String(validateAnchor('1a', pl)), /Użyj liter/)
+    assert.match(String(validateStorePath('https://x.y', pl)), /ścieżkę/)
+    assert.match(String(validateUniqueAnchors([{ anchor: 'a' }, { anchor: 'a' }], pl)), /Dwa rozdziały/)
+    assert.match(String(validateSizeGuideRows([{ values: ['1'] }], 2, pl)), /Wiersz 1/)
+  })
+
+  it('still accepts valid values in both languages', () => {
+    assert.equal(validateAnchor('delivery', pl), true)
+    assert.equal(validateStorePath('/store', pl), true)
+  })
+})

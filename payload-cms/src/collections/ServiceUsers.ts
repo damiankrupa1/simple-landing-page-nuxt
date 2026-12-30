@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { SERVICE_USERS_SLUG } from '../access/globalDrafts'
 import { isAdmin, roleOf } from '../access/roles'
+import { both, label } from '../i18n/labels'
 
 /**
  * Machine account for the storefront's preview mode. It authenticates with an API key
@@ -17,6 +18,7 @@ import { isAdmin, roleOf } from '../access/roles'
  */
 export const ServiceUsers: CollectionConfig = {
   slug: SERVICE_USERS_SLUG,
+  labels: { singular: both('Service User', 'Konto serwisowe'), plural: both('Service Users', 'Konta serwisowe') },
   admin: {
     useAsTitle: 'name',
     hidden: ({ user }) => roleOf(user) !== 'admin',
@@ -35,5 +37,5 @@ export const ServiceUsers: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
-  fields: [{ name: 'name', type: 'text', required: true }],
+  fields: [{ name: 'name', label: label('name', 'Nazwa'), type: 'text', required: true }],
 }

@@ -6,6 +6,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { atLeast, isAdmin } from '../access/roles'
+import { both, label } from '../i18n/labels'
 
 /**
  * Media collection configuration
@@ -21,6 +22,7 @@ import { atLeast, isAdmin } from '../access/roles'
  */
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: both('Media', 'Plik multimedialny'), plural: both('Media', 'Pliki multimedialne') },
   access: {
     read: () => true,
     create: atLeast('editor'),
@@ -30,6 +32,7 @@ export const Media: CollectionConfig = {
   fields: [
     {
       name: 'alt',
+      label: label('alt', 'Tekst alternatywny'),
       type: 'text',
       localized: true,
       required: true,

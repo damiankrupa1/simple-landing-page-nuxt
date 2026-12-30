@@ -37,6 +37,14 @@ import { newsletterDiscountRedeem, newsletterDiscountValidate } from './endpoint
 import { withErrorCapture } from './endpoints/withErrorCapture'
 import { isEmbedEnabled, parseAllowedOrigins } from './embed/config'
 import { migrations } from './migrations'
+import {
+  formBuilderTranslations,
+  formFieldTexts,
+  formLabels,
+  formSubmissionLabels,
+  relabel,
+  submissionFieldTexts,
+} from './i18n/formBuilder'
 import { issueDiscount } from './hooks/issueDiscount'
 import { reportError } from './hooks/reportError'
 import { stampSubmission } from './hooks/stampSubmission'
@@ -131,10 +139,12 @@ export default buildConfig({
   // Errors Payload turns into a response (REST, GraphQL) go to Sentry through captureError; the response is unchanged.
   hooks: { afterError: [reportError] },
   // Admin UI language (not the content locale below). The `payload-lng` cookie wins, then Accept-Language, then
-  // the fallback. Medusa SSO sets the cookie (`lng` claim). Our own texts use `{ en, pl }` labels/descriptions.
+  // the fallback. Medusa SSO sets the cookie (`lng` claim). Our own texts use `{ en, pl }` labels/descriptions
+  // (`src/i18n/labels.ts`); `translations` only adjusts the form builder plugin's Polish entries.
   i18n: {
     supportedLanguages: { en, pl },
     fallbackLanguage: 'en',
+    translations: formBuilderTranslations,
   },
   localization: {
     locales: ['en', 'pl'],
@@ -162,11 +172,18 @@ export default buildConfig({
       // storefront server (shared token) or staff, see `access/submissionCreate`; everything else needs a role.
       // Submissions hold visitors' emails.
       formOverrides: {
+        labels: formLabels,
+        fields: ({ defaultFields }) => relabel(defaultFields, formFieldTexts),
         access: { create: atLeast('editor'), update: atLeast('editor'), delete: isAdmin },
       },
       formSubmissionOverrides: {
+        labels: formSubmissionLabels,
         access: { create: canCreateSubmission, read: atLeast('editor'), delete: isAdmin },
-        fields: ({ defaultFields }) => [...defaultFields, ...stampFields, ...discountFields],
+        fields: ({ defaultFields }) => [
+          ...relabel(defaultFields, submissionFieldTexts),
+          ...stampFields,
+          ...discountFields,
+        ],
         // One sign-up per e-mail and form. Rows from before this index have no `email` (NULL), which a unique
         // index ignores, so they are neither checked nor rejected.
         indexes: [{ fields: ['form', 'email'], unique: true }],

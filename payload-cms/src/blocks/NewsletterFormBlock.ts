@@ -5,6 +5,8 @@
 
 import type { Block } from 'payload'
 
+import { both, label } from '../i18n/labels'
+
 /**
  * Newsletter form block configuration
  * Defines the structure and fields for the newsletter form block in Payload CMS
@@ -15,15 +17,21 @@ import type { Block } from 'payload'
  */
 export const NewsletterFormBlock: Block = {
   slug: 'newsletter-form',
+  labels: {
+    singular: both('Newsletter Form', 'Formularz newslettera'),
+    plural: both('Newsletter Forms', 'Formularze newslettera'),
+  },
   fields: [
     {
       name: 'heading',
+      label: label('heading', 'Nagłówek'),
       type: 'text',
       localized: true,
       required: false,
     },
     {
       name: 'form',
+      label: label('form', 'Formularz'),
       type: 'relationship',
       relationTo: 'forms',
       required: true,
