@@ -130,7 +130,9 @@ The admin can run inside the Medusa admin (`/app/cms`) with one shared session. 
 
 ### Drafts, publishing and storefront preview
 
-The 8 home page Globals have drafts (`versions: { drafts: true, max: 30 }`, no autosave).
+The storefront Globals have drafts with autosave (`src/globals/versions.ts`: the draft is saved 1 s after the last edit,
+"Save draft" stays, `max: 30`). Autosave only ever saves a draft; publishing is still a separate action. It is what keeps
+the Live Preview current: the storefront refetches the saved draft after each save and ignores unsaved form state (#41).
 
 - **Roles:** `editor` saves drafts, `publisher` (and `admin`) publishes, unpublishes and restores versions, `viewer` and
   `none` cannot write. Enforced in `src/access/globalDrafts.ts` (a `beforeValidate` hook, so the admin can still show the

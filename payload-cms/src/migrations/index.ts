@@ -10,6 +10,7 @@ import * as migration_20261029_212934_newsletter_signups from './20261029_212934
 import * as migration_20261114_170046_size_guide_product_info from './20261114_170046_size_guide_product_info';
 import * as migration_20261128_094146_info_pages from './20261128_094146_info_pages';
 import * as migration_20261128_095011_legal_pages from './20261128_095011_legal_pages';
+import * as migration_20261212_171919_global_autosave from './20261212_171919_global_autosave';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261128_095011_legal_pages.up,
     down: migration_20261128_095011_legal_pages.down,
-    name: '20261128_095011_legal_pages'
+    name: '20261128_095011_legal_pages',
+  },
+  {
+    up: migration_20261212_171919_global_autosave.up,
+    down: migration_20261212_171919_global_autosave.down,
+    name: '20261212_171919_global_autosave'
   },
 ];

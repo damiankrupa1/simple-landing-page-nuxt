@@ -4,9 +4,10 @@ import { buildPreviewUrl } from '../preview/previewUrl'
 import { captureError } from '../utils/captureError'
 
 /**
- * Preview for a storefront Global: the Live Preview pane (iframe inside the admin, the storefront reloads on
- * `payload-document-event`) and the Preview button (opens the same URL in a new tab, which is the fallback
- * where third-party cookies or nested frames are blocked). Both need STOREFRONT_URL and PREVIEW_SECRET and
+ * Preview for a storefront Global: the Live Preview pane (iframe inside the admin, the storefront refetches the
+ * saved draft on `payload-document-event`, which autosave sends shortly after each edit, see `versions.ts`) and
+ * the Preview button (opens the same URL in a new tab, which is the fallback where third-party cookies or nested
+ * frames are blocked). Both need STOREFRONT_URL and PREVIEW_SECRET and
  * disappear without them. `path` is the storefront page the preview opens (an information page's own route). A preview link needs a signed-in staff member, so the URL is `null` for anyone else.
  */
 export const globalPreview = (slug: string, path = '/'): NonNullable<GlobalConfig['admin']> => {
