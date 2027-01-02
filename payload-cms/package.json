@@ -15,6 +15,7 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "test": "node --test \"src/**/*.test.ts\"",
     "seed:info-pages": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-info-pages.ts",
+    "seed:demo-content": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-demo-content.ts",
     "seed:home": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-home.ts",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
